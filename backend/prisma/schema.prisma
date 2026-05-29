@@ -1,0 +1,139 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  WAREHOUSE_STAFF
+  MANAGER
+}
+
+enum StockMovementType {
+  IN
+  OUT
+}
+
+model User {
+  id             String          @id @default(cuid())
+  name           String
+  email          String          @unique
+  password       String
+  role           UserRole        @default(WAREHOUSE_STAFF)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  stockMovements StockMovement[]
+  auditLogs      AuditLog[]
+
+  @@index([role])
+}
+
+model Product {
+  id                  String             @id @default(cuid())
+  brand               String
+  model               String
+  btu                 Int
+  serialNumber        String?            @unique
+  barcode             String?            @unique
+  categoryId          String
+  warehouseLocationId String
+  minStock            Int                @default(0)
+  currentStock        Int                @default(0)
+  price               Decimal            @db.Decimal(12, 2)
+  description         String?
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+  deletedAt           DateTime?
+  category            Category           @relation(fields: [categoryId], references: [id])
+  warehouseLocation   WarehouseLocation  @relation(fields: [warehouseLocationId], references: [id])
+  stockMovements      StockMovement[]
+
+  @@index([brand])
+  @@index([model])
+  @@index([categoryId])
+  @@index([warehouseLocationId])
+  @@index([deletedAt])
+}
+
+model Category {
+  id       String    @id @default(cuid())
+  name     String    @unique
+  products Product[]
+}
+
+model Supplier {
+  id             String          @id @default(cuid())
+  name           String
+  phone          String?
+  email          String?
+  address        String?
+  stockMovements StockMovement[]
+}
+
+model Customer {
+  id             String          @id @default(cuid())
+  name           String
+  phone          String?
+  email          String?
+  address        String?
+  stockMovements StockMovement[]
+}
+
+model WarehouseLocation {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  shelfCode   String?
+  description String?
+  products    Product[]
+}
+
+model StockMovement {
+  id            String             @id @default(cuid())
+  productId     String
+  type          StockMovementType
+  quantity      Int
+  supplierId    String?
+  customerId    String?
+  userId        String
+  vehiclePlate  String?
+  note          String?
+  createdAt     DateTime           @default(now())
+  product       Product            @relation(fields: [productId], references: [id])
+  supplier      Supplier?          @relation(fields: [supplierId], references: [id])
+  customer      Customer?          @relation(fields: [customerId], references: [id])
+  user          User               @relation(fields: [userId], references: [id])
+  deliveryNote  DeliveryNote?
+
+  @@index([productId])
+  @@index([type])
+  @@index([createdAt])
+}
+
+model DeliveryNote {
+  id              String        @id @default(cuid())
+  stockMovementId String        @unique
+  fileUrl         String
+  fileName        String
+  fileType        String
+  uploadedAt      DateTime      @default(now())
+  stockMovement   StockMovement @relation(fields: [stockMovementId], references: [id], onDelete: Cascade)
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  userId      String?
+  action      String
+  entity      String
+  entityId    String?
+  description String?
+  createdAt   DateTime @default(now())
+  user        User?    @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([entity])
+  @@index([createdAt])
+}

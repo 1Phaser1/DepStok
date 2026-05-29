@@ -1,0 +1,17 @@
+node_modules
+dist
+build
+
+# Keep environment variables out of version control
+.env
+.env.*
+!.env.example
+
+# Keep upload folders, ignore uploaded files
+uploads/*
+!uploads/.gitkeep
+!uploads/delivery-notes/
+uploads/delivery-notes/*
+!uploads/delivery-notes/.gitkeep
+
+/generated/prisma
