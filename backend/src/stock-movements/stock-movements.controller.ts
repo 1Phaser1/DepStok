@@ -11,7 +11,7 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { UserRole, StockMovementType } from '@prisma/client';
+import { UserRole, StockMovementType } from '../prisma/client';
 import { diskStorage } from 'multer';
 import { extname, join } from 'path';
 import { existsSync, mkdirSync, unlink } from 'fs';
@@ -23,13 +23,14 @@ import { RolesGuard } from '../common/guards/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import type { AuthenticatedUser } from '../common/decorators/current-user.decorator';
+import { getUploadRoot } from '../common/storage-paths';
 
 const allowedFileTypes = ['image/jpeg', 'image/png', 'application/pdf'];
 
 const deliveryNoteUpload = {
   storage: diskStorage({
     destination: (_request, _file, callback) => {
-      const uploadPath = join(process.cwd(), 'uploads', 'delivery-notes');
+      const uploadPath = join(getUploadRoot(), 'delivery-notes');
       if (!existsSync(uploadPath)) {
         mkdirSync(uploadPath, { recursive: true });
       }

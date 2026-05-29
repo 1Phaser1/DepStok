@@ -1,244 +1,214 @@
 # DepoStok
 
-DepoStok, klima satışı ve teknik servis operasyonları için geliştirilmiş modern bir stok/depo yönetim sistemidir. Ürün stoklarını, depo giriş/çıkış hareketlerini, irsaliye dosyalarını, kritik stok uyarılarını, dashboard özetlerini ve raporları tek panelden yönetmeyi amaçlar.
-
-## Kullanılan Teknolojiler
-
-### Frontend
-
-- React
-- TypeScript
-- Vite
-- TailwindCSS
-- shadcn/ui tarzı tekrar kullanılabilir UI bileşenleri
-- React Router
-- Axios
-- Recharts
-
-### Backend
-
-- NestJS
-- TypeScript
-- Prisma ORM
-- PostgreSQL
-- JWT Authentication
-- Role-based authorization
-- Multer file upload
-- bcrypt password hashing
-
-### Database
-
-- PostgreSQL
+DepoStok, klima satışı ve klima servisi yapan işletmeler için geliştirilmiş modern bir stok/depo yönetim sistemidir. Web geliştirme sürümü PostgreSQL ile çalışır; Windows desktop sürümü ise kullanıcıdan ek kurulum istemeden SQLite ile bağımsız çalışır.
 
 ## Özellikler
 
 - JWT tabanlı giriş sistemi
-- ADMIN, WAREHOUSE_STAFF ve MANAGER rolleri
-- Ürün, kategori, tedarikçi, müşteri ve depo lokasyonu CRUD işlemleri
-- Stok giriş ve stok çıkış kayıtları
-- Mevcut stoktan fazla çıkışı engelleme
-- Ürün silmede güvenli soft delete yaklaşımı
-- JPG, PNG ve PDF irsaliye yükleme
-- İrsaliye görüntüleme bağlantıları
-- Dashboard özet kartları
+- Rol bazlı yetkilendirme: `ADMIN`, `WAREHOUSE_STAFF`, `MANAGER`
+- Ürün, kategori, depo lokasyonu, tedarikçi, müşteri ve kullanıcı yönetimi
+- Stok girişi ve stok çıkışı
+- Stoktan fazla çıkış engeli
+- İrsaliye PDF/JPG/PNG yükleme ve görüntüleme
 - Kritik stok uyarıları
-- Son stok hareketleri
-- En çok çıkan ürünler
+- Dashboard özet kartları ve grafikler
 - Stok ve hareket raporları
-- Tarih filtreleme
-- Responsive modern admin panel arayüzü
-- Form validasyonları ve Türkçe hata mesajları
+- Audit log altyapısı
+- Windows installer ile bağımsız masaüstü kullanım
 
-## Proje Klasör Yapısı
+## Kullanılan Teknolojiler
 
-```text
-DepoStok/
-├── backend/
-│   ├── prisma/
-│   │   ├── schema.prisma
-│   │   └── seed.ts
-│   ├── src/
-│   │   ├── auth/
-│   │   ├── users/
-│   │   ├── products/
-│   │   ├── categories/
-│   │   ├── suppliers/
-│   │   ├── customers/
-│   │   ├── stock-movements/
-│   │   ├── dashboard/
-│   │   ├── reports/
-│   │   └── prisma/
-│   ├── uploads/
-│   ├── .env.example
-│   └── package.json
-├── frontend/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── context/
-│   │   ├── lib/
-│   │   ├── pages/
-│   │   └── types/
-│   ├── .env.example
-│   └── package.json
-├── README.md
-└── RUNNING.md
-```
+Frontend:
+- React
+- TypeScript
+- Vite
+- TailwindCSS
+- shadcn/ui
+- React Router
+- Axios
+- Recharts
 
-## Kurulum
+Backend:
+- NestJS
+- TypeScript
+- Prisma ORM
+- JWT Authentication
+- Role-based authorization
+- Multer file upload
 
-Önce PostgreSQL içinde `depostok` adında bir database oluşturun.
+Database:
+- Web/development: PostgreSQL
+- Desktop/installer: SQLite
 
-```sql
-CREATE DATABASE depostok;
-```
-
-Backend ve frontend ayrı çalışır.
-
-## Backend Ayarları
-
-Backend klasörüne girin:
-
-```bash
-cd backend
-npm install
-```
-
-`.env.example` dosyasını `.env` olarak kopyalayın ve kendi PostgreSQL şifrenizi/JWT secret değerinizi yazın:
-
-```bash
-cp .env.example .env
-```
-
-Örnek backend `.env`:
-
-```env
-DATABASE_URL="postgresql://postgres:YOUR_PASSWORD@localhost:5432/depostok?schema=public"
-JWT_SECRET="change_this_jwt_secret_before_production"
-JWT_EXPIRES_IN="1d"
-PORT=5000
-FRONTEND_URL="http://localhost:5173"
-```
-
-Prisma client üretin, migration çalıştırın ve örnek verileri ekleyin:
-
-```bash
-npx prisma generate
-npx prisma migrate dev
-npx prisma db seed
-```
-
-Backend geliştirme sunucusunu başlatın:
-
-```bash
-npm run start:dev
-```
-
-Backend adresi:
-
-```text
-http://localhost:5000
-```
-
-## Frontend Ayarları
-
-Frontend klasörüne girin:
-
-```bash
-cd frontend
-npm install
-```
-
-`.env.example` dosyasını `.env` olarak kopyalayın:
-
-```bash
-cp .env.example .env
-```
-
-Örnek frontend `.env`:
-
-```env
-VITE_API_URL=http://localhost:5000
-```
-
-Frontend geliştirme sunucusunu başlatın:
-
-```bash
-npm run dev
-```
-
-Frontend adresi:
-
-```text
-http://localhost:5173
-```
+Desktop:
+- Electron
+- electron-builder
+- NSIS Windows installer
 
 ## Admin Giriş Bilgileri
-
-Seed işleminden sonra giriş için:
 
 ```text
 Email: admin@depostok.com
 Şifre: Admin123!
 ```
 
-## API Endpoint Özeti
+## Web Geliştirme Kurulumu
 
-### Auth
+PostgreSQL üzerinde `depostok` veritabanını hazırlayın.
 
-- `POST /auth/register`
-- `POST /auth/login`
-- `GET /auth/me`
+Backend:
 
-### Products
-
-- `GET /products`
-- `GET /products/:id`
-- `POST /products`
-- `PATCH /products/:id`
-- `DELETE /products/:id`
-
-### Stock Movements
-
-- `POST /stock-movements/in`
-- `POST /stock-movements/out`
-- `GET /stock-movements`
-- `GET /stock-movements/:id`
-
-### Master Data
-
-- `GET /categories`, `POST /categories`, `PATCH /categories/:id`, `DELETE /categories/:id`
-- `GET /suppliers`, `POST /suppliers`, `PATCH /suppliers/:id`, `DELETE /suppliers/:id`
-- `GET /customers`, `POST /customers`, `PATCH /customers/:id`, `DELETE /customers/:id`
-- `GET /warehouse-locations`, `POST /warehouse-locations`, `PATCH /warehouse-locations/:id`, `DELETE /warehouse-locations/:id`
-
-### Dashboard ve Reports
-
-- `GET /dashboard/summary`
-- `GET /reports/stock`
-- `GET /reports/movements`
-
-## Ekran Görüntüleri
-
-GitHub'a ekran görüntüsü eklemek için ileride `docs/screenshots/` klasörü oluşturup aşağıdaki alanları doldurabilirsiniz.
-
-```md
-![Dashboard](docs/screenshots/dashboard.png)
-![Ürünler](docs/screenshots/products.png)
-![Stok Hareketleri](docs/screenshots/stock-movements.png)
+```bash
+cd backend
+npm install
+npx prisma generate
+npx prisma migrate dev
+npx prisma db seed
+npm run start:dev
 ```
+
+Frontend:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Varsayılan adresler:
+
+```text
+Backend: http://localhost:5000
+Frontend: http://localhost:5173
+```
+
+## Desktop Uygulama Kurulumu
+
+Hazır installer dosyası:
+
+```text
+release/DepoStok Setup.exe
+```
+
+Kullanıcı bu dosyayı çalıştırır. Kurulumdan sonra:
+
+- Masaüstünde DepoStok kısayolu oluşur.
+- Başlat menüsünde DepoStok görünür.
+- Uygulama çift tıklanınca ayrı Windows penceresinde açılır.
+- PostgreSQL, Node.js, npm, VS Code veya terminal gerekmez.
+
+## Installer Üretme
+
+Proje kök dizininde:
+
+```bash
+npm install
+npm run desktop:package
+```
+
+Çıktı:
+
+```text
+release/DepoStok Setup.exe
+```
+
+`release/` klasörü GitHub'a gönderilmez. Installer dosyası GitHub Release alanına ayrıca eklenebilir.
+
+## Desktop Veri Konumları
+
+SQLite veritabanı:
+
+```text
+%APPDATA%/DepoStok/depostok.db
+```
+
+İrsaliye upload klasörü:
+
+```text
+%APPDATA%/DepoStok/uploads
+```
+
+Backend logları:
+
+```text
+%APPDATA%/DepoStok/logs
+```
+
+## Kullanım Kılavuzu
+
+Detaylı kullanım adımları için:
+
+[USER_GUIDE.md](./USER_GUIDE.md)
+
+## Test Checklist
+
+Teslim öncesi kontrol listesi:
+
+[TEST_CHECKLIST.md](./TEST_CHECKLIST.md)
+
+## API Modülleri
+
+- `Auth`: register, login, me
+- `Users`: kullanıcı yönetimi
+- `Products`: ürün CRUD
+- `Categories`: kategori CRUD
+- `Suppliers`: tedarikçi CRUD
+- `Customers`: müşteri CRUD
+- `WarehouseLocations`: depo lokasyonu CRUD
+- `StockMovements`: stok giriş/çıkış ve hareket listesi
+- `DeliveryNotes`: irsaliye görüntüleme
+- `Dashboard`: özet ve grafik verileri
+- `Reports`: stok ve hareket raporları
+- `AuditLogs`: işlem kayıtları
+
+## Veritabanı Açıklaması
+
+Web geliştirme modunda Prisma ana şeması PostgreSQL kullanır:
+
+```text
+backend/prisma/schema.prisma
+```
+
+Desktop modunda ayrı SQLite şeması kullanılır:
+
+```text
+backend/prisma/schema.desktop.prisma
+```
+
+Desktop ilk açılışta otomatik olarak:
+
+- SQLite dosyasını oluşturur.
+- Tabloları oluşturur.
+- Admin kullanıcıyı seed eder.
+- Minimum başlangıç verisi olarak bir kategori ve bir depo lokasyonu ekler.
 
 ## Güvenlik Notları
 
 - `.env` dosyaları GitHub'a gönderilmez.
-- `node_modules`, `dist`, `build`, loglar ve gerçek upload dosyaları GitHub'a gönderilmez.
-- `backend/uploads` klasörü `.gitkeep` ile boş klasör olarak tutulur.
-- Production ortamında güçlü bir `JWT_SECRET` kullanılmalıdır.
-- Veritabanı şifresi ve gerçek bağlantı bilgileri sadece yerel `.env` dosyasında tutulmalıdır.
+- `node_modules`, `dist`, `build`, `release`, `logs`, SQLite `.db` dosyaları ve gerçek upload dosyaları GitHub'a gönderilmez.
+- Örnek ortam dosyaları `.env.example` olarak tutulur.
+- Production desktop paketinde kod imzalama sertifikası yoksa Windows SmartScreen uyarısı görülebilir.
 
-## Mülakatta Nasıl Anlatılır?
+## Ekran Görüntüleri
 
-Bu proje full-stack bir depo yönetim MVP'si olarak anlatılabilir. Backend tarafında NestJS modüler mimarisi kullanıldı; authentication, role guard, Prisma servis katmanı ve stok hareketleri ayrı sorumluluklara bölündü. Stok giriş/çıkış işlemleri transaction mantığıyla ürün stoklarını güncelliyor ve hatalı çıkışları engelliyor.
+Bu alana GitHub üzerinde ekran görüntüleri eklenebilir:
 
-Frontend tarafında React + TypeScript ile korumalı route yapısı, Axios interceptor, role bazlı menü görünümü, tablo/form ekranları ve Recharts dashboard grafikleri geliştirildi. Kullanıcı deneyimi için Türkçe validasyon mesajları, kritik stok uyarıları ve stok değişimlerinden sonra anlık dashboard yenileme akışı eklendi.
+- Login
+- Dashboard
+- Ürünler
+- Stok Girişi
+- Stok Çıkışı
+- Raporlar
 
-Projede ayrıca dosya upload akışı, seed data, migration komutları, güvenli `.gitignore` yapısı ve kurulum dokümantasyonu yer alıyor. Bu yüzden proje yalnızca demo ekran değil, gerçek kullanım senaryosuna yakın çalışan bir admin panel MVP'sidir.
+## Proje Yapısı
+
+```text
+DepoStok/
+├── backend/
+├── frontend/
+├── desktop/
+├── DESKTOP.md
+├── USER_GUIDE.md
+├── TEST_CHECKLIST.md
+└── README.md
+```

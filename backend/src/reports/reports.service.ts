@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma, StockMovementType } from '@prisma/client';
+import { Prisma, StockMovementType } from '../prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 
 type ReportFilters = {

@@ -1,5 +1,14 @@
 import axios, { type AxiosRequestConfig } from 'axios';
 
+declare global {
+  interface Window {
+    depoStokDesktop?: {
+      apiBaseUrl?: string;
+      platform?: string;
+    };
+  }
+}
+
 type ApiEnvelope<T> = {
   success: boolean;
   data: T;
@@ -7,6 +16,7 @@ type ApiEnvelope<T> = {
 };
 
 export const API_BASE_URL =
+  window.depoStokDesktop?.apiBaseUrl?.replace(/\/$/, '') ??
   import.meta.env.VITE_API_URL?.replace(/\/$/, '') ?? 'http://localhost:5000';
 
 export const apiClient = axios.create({

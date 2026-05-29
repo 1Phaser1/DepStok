@@ -1,0 +1,58 @@
+{
+  "name": "depostok-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DepoStok Windows masaustu uygulama paketi",
+  "main": "desktop/main.cjs",
+  "author": "DepoStok",
+  "license": "UNLICENSED",
+  "scripts": {
+    "build": "npm run desktop:build",
+    "desktop:dev": "node desktop/dev-runner.cjs",
+    "desktop:build": "npm run build --prefix backend && npm run build --prefix frontend && node desktop/generate-desktop-client.cjs && node desktop/check.cjs",
+    "desktop:package": "npm run desktop:build && electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^39.2.7",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.depostok.app",
+    "productName": "DepoStok",
+    "directories": {
+      "output": "release"
+    },
+    "toolsets": {
+      "winCodeSign": "1.1.0"
+    },
+    "files": [
+      "desktop/**/*",
+      "backend/dist/**/*",
+      "backend/node_modules/**/*",
+      "backend/package.json",
+      "frontend/dist/**/*",
+      "package.json"
+    ],
+    "asar": false,
+    "win": {
+      "signAndEditExecutable": false,
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "DepoStok Setup.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "DepoStok"
+    }
+  }
+}

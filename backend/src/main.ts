@@ -3,9 +3,9 @@ import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module';
-import { join } from 'path';
 import { ApiExceptionFilter } from './common/filters/api-exception.filter';
 import { ResponseInterceptor } from './common/interceptors/response.interceptor';
+import { getUploadRoot } from './common/storage-paths';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
@@ -19,10 +19,11 @@ async function bootstrap() {
     'http://localhost:5174',
     'http://127.0.0.1:5174',
   ]);
+  const localDesktopOriginPattern = /^http:\/\/(localhost|127\.0\.0\.1):\d+$/;
 
   app.enableCors({
     origin: (origin, callback) => {
-      if (!origin || allowedOrigins.has(origin)) {
+      if (!origin || allowedOrigins.has(origin) || localDesktopOriginPattern.test(origin)) {
         callback(null, true);
         return;
       }
@@ -30,7 +31,7 @@ async function bootstrap() {
     },
     credentials: true,
   });
-  app.useStaticAssets(join(process.cwd(), 'uploads'), { prefix: '/uploads/' });
+  app.useStaticAssets(getUploadRoot(), { prefix: '/uploads/' });
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
@@ -44,6 +45,6 @@ async function bootstrap() {
 
   const port = configService.get<number>('PORT') ?? 5000;
   await app.listen(port);
-  console.log(`DepoStok backend http://localhost:${port} üzerinde çalışıyor.`);
+  console.log(`DepoStok backend http://localhost:${port} uzerinde calisiyor.`);
 }
 bootstrap();
