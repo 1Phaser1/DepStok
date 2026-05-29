@@ -3,7 +3,6 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
@@ -21,6 +20,7 @@ import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { ChartFrame } from '@/components/ui/chart-frame';
 import { Table, TBody, TD, TH, THead, TR } from '@/components/ui/table';
 import { subscribeDataChanged } from '@/lib/data-events';
 import { apiGet } from '@/lib/api';
@@ -43,7 +43,7 @@ export function DashboardPage() {
       setLastUpdated(new Date());
       setError('');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Dashboard yüklenemedi.');
+      setError(err instanceof Error ? err.message : 'Kontrol paneli yüklenemedi.');
     } finally {
       setLoading(false);
     }
@@ -87,7 +87,7 @@ export function DashboardPage() {
   return (
     <div>
       <PageHeader
-        title="Dashboard"
+        title="Kontrol Paneli"
         description={
           lastUpdated
             ? `Son güncelleme: ${lastUpdated.toLocaleTimeString('tr-TR')}`
@@ -149,15 +149,17 @@ export function DashboardPage() {
             <CardTitle>Kategoriye Göre Stok</CardTitle>
           </CardHeader>
           <CardContent className="h-80">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={summary?.stockByCategory ?? []}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="name" tickLine={false} axisLine={false} />
-                <YAxis tickLine={false} axisLine={false} />
-                <Tooltip />
-                <Bar dataKey="value" fill={chartColor} radius={[6, 6, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+            <ChartFrame>
+              {({ width, height }) => (
+                <BarChart width={width} height={height} data={summary?.stockByCategory ?? []}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                  <XAxis dataKey="name" tickLine={false} axisLine={false} />
+                  <YAxis tickLine={false} axisLine={false} />
+                  <Tooltip />
+                  <Bar dataKey="value" fill={chartColor} radius={[6, 6, 0, 0]} />
+                </BarChart>
+              )}
+            </ChartFrame>
           </CardContent>
         </Card>
 
@@ -166,15 +168,17 @@ export function DashboardPage() {
             <CardTitle>En Çok Çıkan Ürünler</CardTitle>
           </CardHeader>
           <CardContent className="h-80">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={topOutgoing}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="name" hide />
-                <YAxis tickLine={false} axisLine={false} />
-                <Tooltip />
-                <Bar dataKey="quantity" fill="#f59e0b" radius={[6, 6, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+            <ChartFrame>
+              {({ width, height }) => (
+                <BarChart width={width} height={height} data={topOutgoing}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                  <XAxis dataKey="name" hide />
+                  <YAxis tickLine={false} axisLine={false} />
+                  <Tooltip />
+                  <Bar dataKey="quantity" fill="#f59e0b" radius={[6, 6, 0, 0]} />
+                </BarChart>
+              )}
+            </ChartFrame>
           </CardContent>
         </Card>
       </div>
@@ -213,6 +217,15 @@ export function DashboardPage() {
                     <TD>{formatDate(movement.createdAt)}</TD>
                   </TR>
                 ))}
+                {(summary?.recentMovements.length ?? 0) === 0 ? (
+                  <TR>
+                    <TD colSpan={4}>
+                      <div className="py-8 text-center text-sm text-muted-foreground">
+                        Henüz stok hareketi bulunmuyor.
+                      </div>
+                    </TD>
+                  </TR>
+                ) : null}
               </TBody>
             </Table>
           </CardContent>

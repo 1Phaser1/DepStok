@@ -22,7 +22,7 @@ export function formatDate(value: string) {
 
 export function roleLabel(role: string) {
   const labels: Record<string, string> = {
-    ADMIN: 'Admin',
+    ADMIN: 'Yönetici',
     WAREHOUSE_STAFF: 'Depo Personeli',
     MANAGER: 'Müdür',
   };

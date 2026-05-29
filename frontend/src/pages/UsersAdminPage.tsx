@@ -189,7 +189,7 @@ export function UsersAdminPage() {
                   updateField('role', event.target.value as UserRole)
                 }
               >
-                <option value="ADMIN">Admin</option>
+                <option value="ADMIN">Yönetici</option>
                 <option value="WAREHOUSE_STAFF">Depo Personeli</option>
                 <option value="MANAGER">Müdür</option>
               </Select>
@@ -250,6 +250,15 @@ export function UsersAdminPage() {
                   </TD>
                 </TR>
               ))}
+              {users.length === 0 ? (
+                <TR>
+                  <TD colSpan={4}>
+                    <div className="py-8 text-center text-sm text-muted-foreground">
+                      Henüz kullanıcı kaydı bulunmuyor.
+                    </div>
+                  </TD>
+                </TR>
+              ) : null}
             </TBody>
           </Table>
         </CardContent>

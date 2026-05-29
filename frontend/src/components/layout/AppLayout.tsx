@@ -33,7 +33,7 @@ type MenuItem = {
 const menuItems: MenuItem[] = [
   {
     to: '/dashboard',
-    label: 'Dashboard',
+    label: 'Kontrol Paneli',
     icon: LayoutDashboard,
     roles: ['ADMIN', 'WAREHOUSE_STAFF', 'MANAGER'],
   },

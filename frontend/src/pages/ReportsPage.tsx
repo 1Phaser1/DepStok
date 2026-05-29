@@ -3,7 +3,6 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
@@ -13,6 +12,7 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { ChartFrame } from '@/components/ui/chart-frame';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Table, TBody, TD, TH, THead, TR } from '@/components/ui/table';
@@ -141,15 +141,17 @@ export function ReportsPage() {
           </CardHeader>
           <CardContent className="h-80">
             {stockChart.length > 0 ? (
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={stockChart}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                  <XAxis dataKey="name" hide />
-                  <YAxis tickLine={false} axisLine={false} />
-                  <Tooltip />
-                  <Bar dataKey="value" fill="#0f766e" radius={[6, 6, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
+              <ChartFrame>
+                {({ width, height }) => (
+                  <BarChart width={width} height={height} data={stockChart}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                    <XAxis dataKey="name" hide />
+                    <YAxis tickLine={false} axisLine={false} />
+                    <Tooltip />
+                    <Bar dataKey="value" fill="#0f766e" radius={[6, 6, 0, 0]} />
+                  </BarChart>
+                )}
+              </ChartFrame>
             ) : (
               <div className="flex h-full flex-col items-center justify-center gap-2 text-muted-foreground">
                 <FileText className="h-8 w-8" />
