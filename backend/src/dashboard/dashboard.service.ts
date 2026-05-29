@@ -40,6 +40,7 @@ export class DashboardService {
     const criticalProducts = products.filter(
       (product) => product.currentStock <= product.minStock,
     );
+    const criticalStockCount = criticalProducts.length;
     const totalStockValue = products.reduce(
       (total, product) => total + Number(product.price) * product.currentStock,
       0,
@@ -67,9 +68,15 @@ export class DashboardService {
 
     return {
       totalProducts,
+      productCount: totalProducts,
       totalStockQuantity,
+      totalStock: totalStockQuantity,
+      stockQuantity: totalStockQuantity,
+      criticalStockCount,
+      criticalStock: criticalStockCount,
       criticalProducts,
       totalStockValue,
+      stockValue: totalStockValue,
       recentMovements,
       topOutgoingProducts,
       stockByCategory: Object.entries(stockByCategory).map(([name, value]) => ({

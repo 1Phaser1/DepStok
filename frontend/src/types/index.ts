@@ -83,9 +83,15 @@ export type StockMovement = {
 
 export type DashboardSummary = {
   totalProducts: number;
+  productCount?: number;
   totalStockQuantity: number;
+  totalStock?: number;
+  stockQuantity?: number;
+  criticalStockCount?: number;
+  criticalStock?: number;
   criticalProducts: Product[];
   totalStockValue: number;
+  stockValue?: number;
   recentMovements: StockMovement[];
   topOutgoingProducts: Array<{ product: Product; quantity: number }>;
   stockByCategory: Array<{ name: string; value: number }>;

@@ -24,10 +24,33 @@ apiClient.interceptors.request.use((config) => {
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
-    const message =
-      error.response?.data?.message ??
-      'İşlem sırasında beklenmeyen bir hata oluştu.';
-    return Promise.reject(new Error(message));
+    if (axios.isAxiosError(error)) {
+      if (!error.response) {
+        return Promise.reject(
+          new Error('Sunucuya bağlanılamadı. Backend çalışıyor mu kontrol edin.'),
+        );
+      }
+
+      const status = error.response.status;
+      const requestUrl = error.config?.url ?? '';
+
+      if (status === 401 && requestUrl.includes('/auth/login')) {
+        return Promise.reject(new Error('E-posta veya şifre hatalı.'));
+      }
+
+      if (status === 401 || status === 403) {
+        return Promise.reject(new Error('Yetkiniz bulunmuyor.'));
+      }
+
+      const message =
+        error.response.data?.message ??
+        'İşlem sırasında beklenmeyen bir hata oluştu.';
+      return Promise.reject(new Error(message));
+    }
+
+    return Promise.reject(
+      new Error('İşlem sırasında beklenmeyen bir hata oluştu.'),
+    );
   },
 );
 

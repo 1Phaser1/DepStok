@@ -82,7 +82,26 @@ export function DashboardPage() {
     [summary],
   );
 
-  const criticalCount = summary?.criticalProducts.length ?? 0;
+  const categoryStockTotal =
+    summary?.stockByCategory.reduce((total, item) => total + item.value, 0) ?? 0;
+  const totalProducts =
+    firstPositive(summary?.totalProducts, summary?.productCount) ?? 0;
+  const totalStockQuantity =
+    firstPositive(
+      summary?.totalStockQuantity,
+      summary?.totalStock,
+      summary?.stockQuantity,
+      categoryStockTotal,
+    ) ??
+    0;
+  const criticalCount =
+    Math.max(
+      summary?.criticalStockCount ?? 0,
+      summary?.criticalStock ?? 0,
+      summary?.criticalProducts.length ?? 0,
+    );
+  const totalStockValue =
+    firstPositive(summary?.totalStockValue, summary?.stockValue) ?? 0;
 
   return (
     <div>
@@ -122,12 +141,12 @@ export function DashboardPage() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           title="Toplam Ürün"
-          value={summary?.totalProducts ?? 0}
+          value={totalProducts}
           icon={<Boxes className="h-5 w-5" />}
         />
         <StatCard
           title="Toplam Stok"
-          value={summary?.totalStockQuantity ?? 0}
+          value={totalStockQuantity}
           icon={<PackageCheck className="h-5 w-5" />}
         />
         <StatCard
@@ -138,7 +157,7 @@ export function DashboardPage() {
         />
         <StatCard
           title="Stok Değeri"
-          value={formatCurrency(summary?.totalStockValue ?? 0)}
+          value={formatCurrency(totalStockValue)}
           icon={<Wallet className="h-5 w-5" />}
         />
       </div>
@@ -277,23 +296,40 @@ function StatCard({
   icon: ReactNode;
   tone?: 'default' | 'danger';
 }) {
+  const toneClasses =
+    tone === 'danger'
+      ? {
+          card: 'border-red-200 bg-red-50/90 shadow-red-100',
+          icon: 'bg-red-100 text-red-700',
+          value: 'text-red-800',
+        }
+      : {
+          card: 'border-slate-200 bg-white',
+          icon: 'bg-teal-50 text-teal-700',
+          value: 'text-slate-950',
+        };
+
   return (
-    <Card className={tone === 'danger' ? 'border-red-200 bg-red-50' : ''}>
-      <CardContent className="flex items-center justify-between p-5">
-        <div>
-          <p className="text-sm text-muted-foreground">{title}</p>
-          <p className="mt-2 text-2xl font-bold">{value}</p>
+    <Card className={toneClasses.card}>
+      <CardContent className="flex min-h-28 items-center justify-between gap-4 p-5">
+        <div className="min-w-0">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            {title}
+          </p>
+          <p className={`mt-3 text-3xl font-bold leading-none ${toneClasses.value}`}>
+            {value}
+          </p>
         </div>
         <div
-          className={
-            tone === 'danger'
-              ? 'grid h-11 w-11 place-items-center rounded-lg bg-red-100 text-red-700'
-              : 'grid h-11 w-11 place-items-center rounded-lg bg-accent text-accent-foreground'
-          }
+          className={`grid h-12 w-12 shrink-0 place-items-center rounded-lg ${toneClasses.icon}`}
         >
           {icon}
         </div>
       </CardContent>
     </Card>
   );
+}
+
+function firstPositive(...values: Array<number | undefined>) {
+  return values.find((value) => typeof value === 'number' && value > 0);
 }
